@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  splinterlands-trade-api:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - SECRET_KEY=${SECRET_KEY:-your-super-secret-key-change-this}
+      - ADMIN_WALLET=${ADMIN_WALLET:-splintermarket_admin}
+      - FEE_AMOUNT=${FEE_AMOUNT:-100}
+      - HIVE_NODE=${HIVE_NODE:-https://api.hive.blog}
+      - SPLINTERLANDS_API=${SPLINTERLANDS_API:-https://api.splinterlands.io}
+      - MARKET_API=${MARKET_API:-https://api.splinterlands.io/market}
+      - AUTH_API=${AUTH_API:-https://api.splinterlands.io/auth/login}
+      - DATABASE_PATH=${DATABASE_PATH:-trades.db}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Optional: Add a reverse proxy (nginx)
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - splinterlands-trade-api
+    restart: unless-stopped
+    profiles:
+      - production 
