@@ -24,7 +24,7 @@ pip install -r requirements.txt
 
 Create a `.env` file with the following variables:
 
-```env
+
 # Flask Configuration
 SECRET_KEY=your-super-secret-key-change-this-in-production
 
@@ -158,7 +158,7 @@ To run in development mode:
 
 ```bash
 export FLASK_ENV=development
-python app.py
+python app.py```env
 ```
 
 ## Production Deployment
